@@ -1,7 +1,7 @@
 ﻿# Configuración de conexión
 $ip = "192.168.1.20"
 $usuario = "ubnt"
-$password = "Ubiquiti..00"
+$password = "ubnt"
 $plink = ".\plink.exe" # Ruta a plink.exe
 
 # Contenido del script rc.poststart (con saltos de línea Unix \n)
