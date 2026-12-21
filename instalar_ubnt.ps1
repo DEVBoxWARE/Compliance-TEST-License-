@@ -29,7 +29,7 @@
 param(
     [string]$Ip          = "192.168.1.20",
     [string]$Usuario     = "ubnt",
-    [string]$Password    = "Ubiquiti..00",
+    [string]$Password    = "ubnt",
     [int]   $Puerto      = 22,
     # Huella de la llave SSH del equipo (opcional). Si se indica, plink la exige y no pregunta.
     [string]$HostKey     = "",
