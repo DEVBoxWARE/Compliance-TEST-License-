@@ -1,8 +1,26 @@
-# Configuración de conexión
-$ip = "192.168.1.20"
-$usuario = "ubnt"
-$password = "Ubiquiti..00"
-$plink = ".\plink.exe" # Ruta a plink.exe
+# Configuración de ruta de plink.exe
+$plink = ".\plink.exe"
+
+# Solicitud interactiva de datos de conexión
+$ipInput = Read-Host "IP del equipo Ubiquiti [192.168.1.20]"
+$ip = if ([string]::IsNullOrWhiteSpace($ipInput)) { "192.168.1.20" } else { $ipInput.Trim() }
+
+$usuarioInput = Read-Host "Usuario SSH [ubnt]"
+$usuario = if ([string]::IsNullOrWhiteSpace($usuarioInput)) { "ubnt" } else { $usuarioInput.Trim() }
+
+$securePassword = Read-Host "Contraseña SSH" -AsSecureString
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $password = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+}
+
+if ([string]::IsNullOrEmpty($password)) {
+    Write-Host "La contraseña no puede estar vacía." -ForegroundColor Red
+    exit 1
+}
 
 # Contenido del script rc.poststart (con saltos de línea Unix \n)
 $scriptContenido = @"
@@ -43,9 +61,12 @@ echo "=== LISTO, REINICIANDO EQUIPO ==="
 reboot
 "@ -replace "`r`n", "`n"
 
-Write-Host "Conectando a $ip y limpiando script anterior..." -ForegroundColor Cyan
+Write-Host "Conectando a $ip con usuario '$usuario'..." -ForegroundColor Cyan
 
 # Aceptar la llave del host automáticamente ("echo y |") y ejecutar todo
 echo y | & $plink -ssh "$usuario@$ip" -pw $password $comandoRemoto
+
+# Limpiar variable en memoria al terminar
+$password = $null
 
 Write-Host "Proceso finalizado." -ForegroundColor Green
